@@ -47,7 +47,7 @@ exports.sendOtp = sendOtp;
  */
 const verifyOtp = async (req, res) => {
     try {
-        const { phone, otp } = req.body;
+        const { phone, otp, role } = req.body;
         if (!phone || !otp) {
             res.status(400).json({ error: "Phone number and OTP are required." });
             return;
@@ -77,7 +77,8 @@ const verifyOtp = async (req, res) => {
         // Invalidate OTP immediately after successful use
         otpStore.delete(phone);
         // Create session payload and JWT
-        const payload = { phone, role: "customer" };
+        const userRole = role === "worker" ? "worker" : "customer";
+        const payload = { phone, role: userRole };
         const token = jsonwebtoken_1.default.sign(payload, JWT_SECRET, { expiresIn: "7d" });
         res.status(200).json({
             success: true,

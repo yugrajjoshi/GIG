@@ -61,7 +61,7 @@ export const verifyOtp = async (
   res: Response<AuthResponse | { error: string }>
 ): Promise<void> => {
   try {
-    const { phone, otp } = req.body;
+    const { phone, otp, role } = req.body;
 
     if (!phone || !otp) {
       res.status(400).json({ error: "Phone number and OTP are required." });
@@ -99,7 +99,9 @@ export const verifyOtp = async (
     otpStore.delete(phone);
 
     // Create session payload and JWT
-    const payload: AuthUserPayload = { phone, role: "customer" };
+    const userRole: AuthUserPayload["role"] =
+      role === "worker" ? "worker" : "customer";
+    const payload: AuthUserPayload = { phone, role: userRole };
     const token = jwt.sign(payload, JWT_SECRET, { expiresIn: "7d" });
 
     res.status(200).json({

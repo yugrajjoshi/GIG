@@ -5,6 +5,7 @@ export interface SendOtpRequest {
 export interface VerifyOtpRequest {
   phone: string;
   otp: string;
+  role?: "customer" | "worker";
 }
 
 export interface OtpRecord {
